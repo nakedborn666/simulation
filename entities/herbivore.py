@@ -3,51 +3,37 @@ from .environment import Grass
 
 
 class Herbivore(Creature):
-    def __init__(self, coordinates, map_obj, speed=2, hp=12, icon="🐔", max_hp=50):
-        super().__init__(coordinates=coordinates, speed=speed, hp=hp, map_obj=map_obj, icon=icon)
+    def __init__(self, coordinates, map_obj, pathfinder, speed=2, hp=12, icon="🐔", max_hp=50,):
+        super().__init__(coordinates=coordinates, speed=speed, hp=hp, map_obj=map_obj, icon=icon, pathfinder=pathfinder)
         self.max_hp = max_hp
 
 
     def eat_food(self, target_coords: tuple[int, int]) -> None:
-        target = self.map.check_entity(target_coords)
-        target.hp = 0
+        target = self.map.get_entity(target_coords)
         self.hp = min(self.hp + target.hp, self.max_hp)
+        target.hp = 0
 
 
-    def food_search(self) -> list[tuple[int, int]] | None:
-        for target_coords in self.map._map:
-            if isinstance(self.map.check_entity(target_coords), Grass):
-                return target_coords
-        return None
+    def food_search(self) -> tuple[int, int] | None:
+        return self.map.get_closest_entity(self.coordinates, Grass)
 
 
-    def predator_search(self) -> list[tuple[int, int]] | None:
+    def predator_search(self) -> tuple[int, int] | None:
         from .predator import Predator
-        x, y = self.coordinates
-        min_width, max_width = x - 4, x + 4
-        min_height, max_height = y - 4, y + 4
-        wolves_around = []
-        for i in range(min_width, max_width + 1):
-            for j in range(min_height, max_height + 1):
-                if self.map._is_on_map((i, j)):
-                    if isinstance(self.map.check_entity((i, j)), Predator):
-                        wolves_around.append((i, j))
+
+        wolves_list = self.map.get_coordinates_by_type(Predator)
+        neighbor_cells = self.map.get_neighbors(self.coordinates)
+        wolves_around = [wolf for wolf in wolves_list if wolf in neighbor_cells]
 
         if wolves_around:
-            closest_wolf = None
-            min_distance = 999
-            for wolf in wolves_around:
-                x1, y1 = wolf
-                distance = abs(x - x1) + abs(y - y1)
-                if distance < min_distance:
-                    min_distance = distance
-                    closest_wolf = wolf
-            return closest_wolf
+            return wolves_around[0]
+
         return None
 
 
     def make_move(self) -> None:
-        if self.hp < 1:
+        if not self.is_alive():
+            self.creature_death()
             return
         predator_coords = self.predator_search()
         if predator_coords:
@@ -64,5 +50,9 @@ class Herbivore(Creature):
                         best_cell = out
                 if best_cell:
                     self.map.move_entity(self.coordinates, best_cell)
+
+            self.hunger_damage()
+            if not self.is_alive():
+                self.creature_death()
         else:
             super().make_move()

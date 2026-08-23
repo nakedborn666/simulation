@@ -1,5 +1,6 @@
 from map import Map
 from actions import Actions
+from pathfinder import Pathfinder
 import threading
 import keyboard
 import os
@@ -9,7 +10,8 @@ import time
 class Simulation:
     def __init__(self):
         self.map = Map(20, 40)
-        self.action_manager = Actions(self.map)
+        self.pathfinder = Pathfinder(self.map)
+        self.action_manager = Actions(self.map, self.pathfinder)
         self.is_paused = False
         self.is_running = True
 
@@ -18,6 +20,7 @@ class Simulation:
         while self.is_running:
             keyboard.wait("space")
             self.is_paused = not self.is_paused
+
 
 
     def start_simulation(self) -> None:
@@ -34,7 +37,7 @@ class Simulation:
         os.system('cls')
         for y in range(self.map.height):
             for x in range(self.map.width):
-                entity = self.map.check_entity((x, y))
+                entity = self.map.get_entity((x, y))
                 if entity:
                     print(entity.icon, end="")
                 else:
