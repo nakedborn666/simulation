@@ -53,7 +53,6 @@ class Map:
         return min(entities, key=lambda entity: abs(x - entity[0]) + abs(y - entity[1]))
 
 
-
     def get_neighbors(self, coords):
         current_x, current_y = coords
         possible_ways = [(current_x + 1, current_y), (current_x - 1, current_y), (current_x, current_y + 1),
