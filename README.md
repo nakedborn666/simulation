@@ -11,9 +11,9 @@
 
 Установка:
 Установить зависимости:
-pip install -r requirements.txt
-Запуск
-python main.py
+pip install -r requirements.txt.
+
+Запуск: python main.py
 
 Для постановки симуляции на паузу или снятия с паузы нажмите Space.
 
